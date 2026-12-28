@@ -6,16 +6,18 @@
   <title>冷凍庫存管家：饅頭 & 貝果 Gemini 營養估算</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen pb-16">
+<body class="bg-[#FFFBF5] text-stone-800 min-h-screen pb-16">
 
   <!-- 頂部導覽列 -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+  <header class="bg-[#FFFDF9]/90 backdrop-blur border-b border-amber-100 sticky top-0 z-20 shadow-xs">
     <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
       <div>
-        <h1 class="text-xl font-bold text-slate-800">❄️ 冷凍庫存管家</h1>
-        <p class="text-xs text-slate-500">饅頭 / 貝果 · Gemini AI 營養估算</p>
+        <h1 class="text-xl font-bold text-amber-900 flex items-center gap-2">
+          <span>🥯</span> 冷凍庫存管家
+        </h1>
+        <p class="text-xs text-stone-500">暖呼呼的饅頭與貝果 · Gemini AI 營養估算</p>
       </div>
-      <button type="button" onclick="toggleModal('settingsModal')" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition">
+      <button type="button" onclick="toggleModal('settingsModal')" class="text-sm bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-xl font-medium transition">
         ⚙️ API 設定
       </button>
     </div>
@@ -24,51 +26,53 @@
   <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
 
     <!-- 新增表單 -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-      <h2 class="text-lg font-bold mb-4">➕ 新增冷凍庫品項</h2>
+    <section class="bg-white rounded-3xl shadow-sm border border-amber-100 p-6">
+      <h2 class="text-lg font-bold text-amber-950 mb-4 flex items-center gap-1.5">
+        <span>✨</span> 新增冷凍庫品項
+      </h2>
       <form id="itemForm" onsubmit="return false;" class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="sm:col-span-2">
-            <label class="block text-sm font-medium text-slate-700 mb-1">品名 / 口味 *</label>
-            <input type="text" id="itemName" placeholder="例如：好市多原味貝果、黑糖乳酪饅頭" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+            <label class="block text-sm font-medium text-stone-700 mb-1">品名 / 口味 *</label>
+            <input type="text" id="itemName" placeholder="例如：好市多原味貝果、黑糖乳酪饅頭" class="w-full border border-stone-200 bg-stone-50/50 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-amber-300 focus:border-amber-400 outline-none transition" />
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">重量 (克) *</label>
-            <input type="number" id="itemWeight" min="1" placeholder="例如：120" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+            <label class="block text-sm font-medium text-stone-700 mb-1">重量 (克) *</label>
+            <input type="number" id="itemWeight" min="1" placeholder="例如：120" class="w-full border border-stone-200 bg-stone-50/50 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-amber-300 focus:border-amber-400 outline-none transition" />
           </div>
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">文字描述（選填：可不填）</label>
-          <textarea id="itemDesc" rows="2" placeholder="例如：無包餡，或是裡面包了大約 20g 的奶油乳酪丁（不填也可以）" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+          <label class="block text-sm font-medium text-stone-700 mb-1">文字描述（選填：可不填）</label>
+          <textarea id="itemDesc" rows="2" placeholder="例如：無包餡，或是裡面包了大約 20g 的奶油乳酪丁（不填也可以）" class="w-full border border-stone-200 bg-stone-50/50 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-amber-300 focus:border-amber-400 outline-none transition"></textarea>
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">上傳照片（選填，建議上傳以提升準確度）</label>
+          <label class="block text-sm font-medium text-stone-700 mb-1">上傳照片（選填，建議上傳以提升準確度）</label>
           <div class="flex items-center gap-4">
-            <input type="file" id="itemImage" accept="image/*" class="text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100" />
-            <img id="imagePreview" class="hidden w-14 h-14 object-cover rounded-lg border border-slate-200" />
+            <input type="file" id="itemImage" accept="image/*" class="text-sm text-stone-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-amber-100/80 file:text-amber-900 hover:file:bg-amber-200/80 file:transition" />
+            <img id="imagePreview" class="hidden w-14 h-14 object-cover rounded-xl border border-amber-200 shadow-xs" />
           </div>
         </div>
 
-        <button type="button" id="submitBtn" onclick="handleEstimate()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
-          <span>✨ 呼叫 Gemini 估算並加入冷凍庫</span>
+        <button type="button" id="submitBtn" onclick="handleEstimate()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-3 rounded-2xl shadow-sm transition flex items-center justify-center gap-2">
+          <span>🪄 呼叫 Gemini 估算並加入冷凍庫</span>
         </button>
-        <p id="statusMsg" class="text-sm text-center text-sky-700 hidden"></p>
+        <p id="statusMsg" class="text-sm text-center text-amber-800 hidden"></p>
       </form>
     </section>
 
     <!-- 頁籤切換 -->
     <section>
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div class="inline-flex bg-slate-200/70 p-1 rounded-xl">
-          <button type="button" onclick="setTab('in_freezer')" id="tab-in_freezer" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition bg-white text-sky-700 shadow-sm">
+        <div class="inline-flex bg-amber-100/60 p-1 rounded-2xl border border-amber-100">
+          <button type="button" onclick="setTab('in_freezer')" id="tab-in_freezer" class="tab-btn px-4 py-1.5 rounded-xl text-sm font-medium transition bg-white text-amber-900 shadow-xs">
             ❄️ 冷凍庫存中 (<span id="count-freezer">0</span>)
           </button>
-          <button type="button" onclick="setTab('eaten')" id="tab-eaten" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition text-slate-600">
-            ✔️ 已吃完 (<span id="count-eaten">0</span>)
+          <button type="button" onclick="setTab('eaten')" id="tab-eaten" class="tab-btn px-4 py-1.5 rounded-xl text-sm font-medium transition text-stone-600 hover:text-amber-900">
+            ☕ 已吃完 (<span id="count-eaten">0</span>)
           </button>
-          <button type="button" onclick="setTab('all')" id="tab-all" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition text-slate-600">
+          <button type="button" onclick="setTab('all')" id="tab-all" class="tab-btn px-4 py-1.5 rounded-xl text-sm font-medium transition text-stone-600 hover:text-amber-900">
             全部 (<span id="count-all">0</span>)
           </button>
         </div>
@@ -80,22 +84,60 @@
   </main>
 
   <!-- API 設定彈窗 -->
-  <div id="settingsModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+  <div id="settingsModal" class="fixed inset-0 bg-stone-900/40 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 shadow-xl border border-amber-100 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">⚙️ 設定 Gemini API 金鑰</h3>
-        <button type="button" onclick="toggleModal('settingsModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+        <h3 class="text-lg font-bold text-amber-950">⚙️ 設定 Gemini API 金鑰</h3>
+        <button type="button" onclick="toggleModal('settingsModal')" class="text-stone-400 hover:text-stone-600 text-2xl leading-none">&times;</button>
       </div>
-      <p class="text-xs text-slate-500 leading-relaxed">
+      <p class="text-xs text-stone-500 leading-relaxed">
         金鑰只會儲存在您瀏覽器的 <code>localStorage</code> 中，不會傳送到任何第三方伺服器，也不會上傳至 GitHub。
       </p>
       <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">Gemini API Key</label>
-        <input type="password" id="geminiKeyInput" placeholder="貼上你的 Gemini API Key" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <label class="block text-sm font-medium text-stone-700 mb-1">Gemini API Key</label>
+        <input type="password" id="geminiKeyInput" placeholder="貼上你的 Gemini API Key" class="w-full border border-stone-200 bg-white rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-300 outline-none" />
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="toggleModal('settingsModal')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">取消</button>
-        <button type="button" onclick="saveKeys()" class="px-4 py-2 text-sm bg-sky-600 text-white rounded-lg hover:bg-sky-700 font-medium">儲存設定</button>
+        <button type="button" onclick="toggleModal('settingsModal')" class="px-4 py-2 text-sm text-stone-600 hover:bg-stone-100 rounded-xl">取消</button>
+        <button type="button" onclick="saveKeys()" class="px-4 py-2 text-sm bg-amber-600 text-white rounded-xl hover:bg-amber-700 font-medium">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 編輯營養素彈窗 -->
+  <div id="editModal" class="fixed inset-0 bg-stone-900/40 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 shadow-xl border border-amber-100 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-amber-950">✏️ 修改營養素數值</h3>
+        <button type="button" onclick="toggleModal('editModal')" class="text-stone-400 hover:text-stone-600 text-2xl leading-none">&times;</button>
+      </div>
+      <p id="editItemTitle" class="text-sm font-medium text-amber-800 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-100"></p>
+      <input type="hidden" id="editItemId" />
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-stone-600 mb-1">熱量 (kcal)</label>
+          <input type="number" id="editCalories" min="0" step="1" class="w-full border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-amber-300 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-600 mb-1">蛋白質 (g)</label>
+          <input type="number" id="editProtein" min="0" step="0.1" class="w-full border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-amber-300 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-600 mb-1">脂肪 (g)</label>
+          <input type="number" id="editFat" min="0" step="0.1" class="w-full border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-amber-300 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-600 mb-1">碳水化合物 (g)</label>
+          <input type="number" id="editCarbs" min="0" step="0.1" class="w-full border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-amber-300 outline-none" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-stone-600 mb-1">備註說明（選填）</label>
+        <input type="text" id="editNote" placeholder="例如：已依包裝營養標示更新" class="w-full border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-amber-300 outline-none" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="toggleModal('editModal')" class="px-4 py-2 text-sm text-stone-600 hover:bg-stone-100 rounded-xl">取消</button>
+        <button type="button" onclick="saveEditNutrition()" class="px-4 py-2 text-sm bg-amber-600 text-white rounded-xl hover:bg-amber-700 font-medium">儲存修改</button>
       </div>
     </div>
   </div>
@@ -161,6 +203,36 @@
       localStorage.setItem('gemini_api_key', document.getElementById('geminiKeyInput').value.trim());
       toggleModal('settingsModal');
       alert('Gemini API 金鑰已儲存在本機瀏覽器！');
+    }
+
+    function openEditModal(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const n = item.nutrition || item.avg || { calories: 0, protein: 0, fat: 0, carbs: 0, note: '' };
+      document.getElementById('editItemId').value = item.id;
+      document.getElementById('editItemTitle').textContent = `${item.name} (${item.weight}g)`;
+      document.getElementById('editCalories').value = n.calories ?? 0;
+      document.getElementById('editProtein').value = n.protein ?? 0;
+      document.getElementById('editFat').value = n.fat ?? 0;
+      document.getElementById('editCarbs').value = n.carbs ?? 0;
+      document.getElementById('editNote').value = n.note || '';
+      toggleModal('editModal');
+    }
+
+    function saveEditNutrition() {
+      const id = document.getElementById('editItemId').value;
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      item.nutrition = {
+        calories: Math.round(Number(document.getElementById('editCalories').value || 0)),
+        protein: Number(Number(document.getElementById('editProtein').value || 0).toFixed(1)),
+        fat: Number(Number(document.getElementById('editFat').value || 0).toFixed(1)),
+        carbs: Number(Number(document.getElementById('editCarbs').value || 0).toFixed(1)),
+        note: document.getElementById('editNote').value.trim()
+      };
+      saveItems();
+      renderList();
+      toggleModal('editModal');
     }
 
     async function callGemini(apiKey, prompt, base64DataUrl) {
@@ -229,7 +301,7 @@
       submitBtn.disabled = true;
       submitBtn.classList.add('opacity-60');
       statusMsg.classList.remove('hidden');
-      statusMsg.className = 'text-sm text-center text-sky-700';
+      statusMsg.className = 'text-sm text-center text-amber-800';
       statusMsg.textContent = '⏳ 正在請 Gemini 分析成分與營養素，請稍候...';
 
       const prompt = `你是一位專業營養師。我有一顆冷凍的饅頭或貝果，資訊如下：
@@ -275,7 +347,7 @@ ${selectedImageBase64 ? '請同時參考附上的照片。' : ''}
         document.getElementById('itemForm').reset();
         selectedImageBase64 = null;
         document.getElementById('imagePreview').classList.add('hidden');
-        statusMsg.className = 'text-sm text-center text-emerald-600 font-medium';
+        statusMsg.className = 'text-sm text-center text-emerald-700 font-medium';
         statusMsg.textContent = `✅ 已成功估算「${name}」並加入冷凍庫！`;
       } catch (err) {
         statusMsg.className = 'text-sm text-center text-rose-600 break-words';
@@ -293,12 +365,12 @@ ${selectedImageBase64 ? '請同時參考附上的照片。' : ''}
     function setTab(tab) {
       currentTab = tab;
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('bg-white', 'text-sky-700', 'shadow-sm');
-        btn.classList.add('text-slate-600');
+        btn.classList.remove('bg-white', 'text-amber-900', 'shadow-xs');
+        btn.classList.add('text-stone-600');
       });
       const active = document.getElementById(`tab-${tab}`);
-      active.classList.add('bg-white', 'text-sky-700', 'shadow-sm');
-      active.classList.remove('text-slate-600');
+      active.classList.add('bg-white', 'text-amber-900', 'shadow-xs');
+      active.classList.remove('text-stone-600');
       renderList();
     }
 
@@ -322,78 +394,3 @@ ${selectedImageBase64 ? '請同時參考附上的照片。' : ''}
       saveItems();
       renderList();
     }
-
-    function renderList() {
-      const freezerCount = items.filter(i => i.status === 'in_freezer').length;
-      const eatenCount = items.filter(i => i.status === 'eaten').length;
-      document.getElementById('count-freezer').textContent = freezerCount;
-      document.getElementById('count-eaten').textContent = eatenCount;
-      document.getElementById('count-all').textContent = items.length;
-
-      const filtered = items.filter(i => currentTab === 'all' ? true : i.status === currentTab);
-      const container = document.getElementById('itemList');
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 bg-white rounded-2xl border border-dashed border-slate-300">目前這裡沒有任何紀錄喔！</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(item => {
-        const isFreezer = item.status === 'in_freezer';
-        const cardStyle = isFreezer
-          ? 'bg-white border-sky-200 ring-1 ring-sky-100'
-          : 'bg-slate-100/80 border-slate-200 opacity-80';
-        const badgeStyle = isFreezer
-          ? 'bg-sky-100 text-sky-700'
-          : 'bg-amber-100 text-amber-800';
-        const badgeText = isFreezer ? '❄️ 冷凍庫存中' : `✔️ 已完食 (${item.eatenAt})`;
-
-        const n = item.nutrition || item.avg || { calories: 0, protein: 0, fat: 0, carbs: 0, note: '' };
-
-        return `
-          <article class="rounded-2xl border p-4 shadow-sm flex flex-col justify-between gap-3 transition ${cardStyle}">
-            <div>
-              <div class="flex items-start gap-3">
-                ${item.image ? `<img src="${item.image}" class="w-20 h-20 object-cover rounded-xl border border-slate-200 shrink-0" />` : `<div class="w-20 h-20 rounded-xl bg-slate-200 flex items-center justify-center text-2xl shrink-0">🥯</div>`}
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${badgeStyle}">${badgeText}</span>
-                    <button type="button" onclick="deleteItem('${item.id}')" class="text-xs text-slate-400 hover:text-rose-500">刪除</button>
-                  </div>
-                  <h3 class="font-bold text-slate-800 mt-1 truncate">${item.name} <span class="text-sm font-normal text-slate-500">(${item.weight}g)</span></h3>
-                  ${item.desc ? `<p class="text-xs text-slate-600 mt-0.5 line-clamp-2">${item.desc}</p>` : ''}
-                </div>
-              </div>
-
-              <div class="mt-3 grid grid-cols-4 gap-2 text-center bg-slate-50 rounded-xl p-2 border border-slate-200/70">
-                <div>
-                  <div class="text-[11px] text-slate-500">熱量</div>
-                  <div class="font-bold text-sky-700">${n.calories}<span class="text-[10px] font-normal"> kcal</span></div>
-                </div>
-                <div>
-                  <div class="text-[11px] text-slate-500">蛋白質</div>
-                  <div class="font-semibold text-slate-700">${n.protein}g</div>
-                </div>
-                <div>
-                  <div class="text-[11px] text-slate-500">脂肪</div>
-                  <div class="font-semibold text-slate-700">${n.fat}g</div>
-                </div>
-                <div>
-                  <div class="text-[11px] text-slate-500">碳水</div>
-                  <div class="font-semibold text-slate-700">${n.carbs}g</div>
-                </div>
-              </div>
-
-              ${n.note ? `<p class="mt-2 text-xs text-slate-500 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">💡 Gemini 備註：${n.note}</p>` : ''}
-            </div>
-
-            <button type="button" onclick="toggleStatus('${item.id}')" class="w-full py-1.5 rounded-lg text-sm font-medium transition ${isFreezer ? 'bg-slate-800 hover:bg-slate-700 text-white' : 'bg-white border border-slate-300 hover:bg-slate-50 text-slate-700'}">
-              ${isFreezer ? '🍽️ 標記為已吃完' : '↩️ 放回冷凍庫'}
-            </button>
-          </article>
-        `;
-      }).join('');
-    }
-  </script>
-</body>
-</html>
