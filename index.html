@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>冷凍庫存管家：饅頭 & 貝果 AI 營養估算</title>
+  <title>冷凍庫存管家：饅頭 & 貝果 Gemini 營養估算</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-16">
@@ -13,7 +13,7 @@
     <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
       <div>
         <h1 class="text-xl font-bold text-slate-800">❄️ 冷凍庫存管家</h1>
-        <p class="text-xs text-slate-500">饅頭 / 貝果 · Gemini & ChatGPT 雙 AI 營養估算</p>
+        <p class="text-xs text-slate-500">饅頭 / 貝果 · Gemini AI 營養估算</p>
       </div>
       <button onclick="toggleModal('settingsModal')" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition">
         ⚙️ API 設定
@@ -30,7 +30,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="sm:col-span-2">
             <label class="block text-sm font-medium text-slate-700 mb-1">品名 / 口味 *</label>
-            <input type="text" id="itemName" required placeholder="例如：黑糖乳酪饅頭、藍莓貝果" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+            <input type="text" id="itemName" required placeholder="例如：好市多原味貝果、黑糖乳酪饅頭" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
           </div>
           <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">重量 (克) *</label>
@@ -39,12 +39,12 @@
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">文字描述（內餡、口感、品牌等，幫助 AI 估算）*</label>
-          <textarea id="itemDesc" rows="2" required placeholder="例如：老麵發酵，外皮有淡淡黑糖香，裡面包了大約 20g 的無糖奶油乳酪丁。" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+          <label class="block text-sm font-medium text-slate-700 mb-1">文字描述（選填：可補充內餡、品牌等幫助估算）</label>
+          <textarea id="itemDesc" rows="2" placeholder="例如：無包餡，或是裡面包了大約 20g 的奶油乳酪丁（不填也可以）" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">上傳照片（選填，但強烈建議上傳以提升準確度）</label>
+          <label class="block text-sm font-medium text-slate-700 mb-1">上傳照片（選填，建議上傳以提升準確度）</label>
           <div class="flex items-center gap-4">
             <input type="file" id="itemImage" accept="image/*" class="text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100" />
             <img id="imagePreview" class="hidden w-14 h-14 object-cover rounded-lg border border-slate-200" />
@@ -52,7 +52,7 @@
         </div>
 
         <button type="submit" id="submitBtn" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
-          <span>✨ 呼叫 Gemini & ChatGPT 估算並加入冷凍庫</span>
+          <span>✨ 呼叫 Gemini 估算並加入冷凍庫</span>
         </button>
         <p id="statusMsg" class="text-sm text-center text-sky-700 hidden"></p>
       </form>
@@ -83,7 +83,7 @@
   <div id="settingsModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">⚙️ 設定 AI API 金鑰</h3>
+        <h3 class="text-lg font-bold">⚙️ 設定 Gemini API 金鑰</h3>
         <button onclick="toggleModal('settingsModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
       </div>
       <p class="text-xs text-slate-500 leading-relaxed">
@@ -91,11 +91,7 @@
       </p>
       <div>
         <label class="block text-sm font-medium text-slate-700 mb-1">Gemini API Key</label>
-        <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-      </div>
-      <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">OpenAI (ChatGPT) API Key</label>
-        <input type="password" id="openaiKeyInput" placeholder="sk-..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <input type="password" id="geminiKeyInput" placeholder="貼上你的 Gemini API Key" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="toggleModal('settingsModal')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">取消</button>
@@ -114,11 +110,10 @@
     // 初始化
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('geminiKeyInput').value = localStorage.getItem('gemini_api_key') || '';
-      document.getElementById('openaiKeyInput').value = localStorage.getItem('openai_api_key') || '';
       renderList();
     });
 
-    // 圖片壓縮與預覽（避免塞爆 localStorage）
+    // 圖片壓縮與預覽
     document.getElementById('itemImage').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -162,12 +157,11 @@
     // 儲存 API Key
     function saveKeys() {
       localStorage.setItem('gemini_api_key', document.getElementById('geminiKeyInput').value.trim());
-      localStorage.setItem('openai_api_key', document.getElementById('openaiKeyInput').value.trim());
       toggleModal('settingsModal');
-      alert('API 金鑰已儲存在本機瀏覽器！');
+      alert('Gemini API 金鑰已儲存在本機瀏覽器！');
     }
 
-    // 呼叫 Gemini API
+    // 呼叫 Gemini API (使用穩定的 gemini-2.0-flash)
     async function callGemini(apiKey, prompt, base64DataUrl) {
       const parts = [{ text: prompt }];
       if (base64DataUrl) {
@@ -178,7 +172,7 @@
           }
         });
       }
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -186,46 +180,26 @@
           generationConfig: { responseMimeType: 'application/json' }
         })
       });
-      if (!res.ok) throw new Error(`Gemini 錯誤 (${res.status})`);
+      if (!res.ok) {
+        let errDetail = '';
+        try {
+          const errJson = await res.json();
+          errDetail = errJson.error?.message || '';
+        } catch (_) {}
+        throw new Error(`錯誤 (${res.status}) ${errDetail}`);
+      }
       const data = await res.json();
       const text = data.candidates[0].content.parts[0].text;
       return JSON.parse(text);
     }
 
-    // 呼叫 OpenAI (ChatGPT) API
-    async function callOpenAI(apiKey, prompt, base64DataUrl) {
-      const content = [{ type: 'text', text: prompt }];
-      if (base64DataUrl) {
-        content.push({
-          type: 'image_url',
-          image_url: { url: base64DataUrl }
-        });
-      }
-      const res = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
-        },
-        body: JSON.stringify({
-          model: 'gpt-4o-mini',
-          response_format: { type: 'json_object' },
-          messages: [{ role: 'user', content }]
-        })
-      });
-      if (!res.ok) throw new Error(`OpenAI 錯誤 (${res.status})`);
-      const data = await res.json();
-      return JSON.parse(data.choices[0].message.content);
-    }
-
-    // 表單送出：同時呼叫雙 AI
+    // 表單送出
     document.getElementById('itemForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const geminiKey = localStorage.getItem('gemini_api_key');
-      const openaiKey = localStorage.getItem('openai_api_key');
 
-      if (!geminiKey && !openaiKey) {
-        alert('請先點擊右上角「API 設定」填入 Gemini 或 OpenAI 的 API Key！');
+      if (!geminiKey) {
+        alert('請先點擊右上角「API 設定」填入 Gemini API Key！');
         toggleModal('settingsModal');
         return;
       }
@@ -239,12 +213,13 @@
       submitBtn.disabled = true;
       submitBtn.classList.add('opacity-60');
       statusMsg.classList.remove('hidden');
-      statusMsg.textContent = '⏳ 正在同步請 Gemini 與 ChatGPT 分析照片與成分，請稍候...';
+      statusMsg.className = 'text-sm text-center text-sky-700';
+      statusMsg.textContent = '⏳ 正在請 Gemini 分析成分與營養素，請稍候...';
 
       const prompt = `你是一位專業營養師。我有一顆冷凍的饅頭或貝果，資訊如下：
 品名/口味：${name}
 總重量：${weight} 克
-描述：${desc}
+${desc ? `補充描述：${desc}` : '補充描述：（無）'}
 ${selectedImageBase64 ? '請同時參考附上的照片。' : ''}
 
 請估算這整顆食物（${weight}g）的總熱量與三大營養素，並「嚴格只回傳 JSON 格式」，包含以下欄位：
@@ -256,59 +231,43 @@ ${selectedImageBase64 ? '請同時參考附上的照片。' : ''}
   "note": "簡短一句話說明你的估算依據（25字內）"
 }`;
 
-      const tasks = [];
-      if (geminiKey) tasks.push(callGemini(geminiKey, prompt, selectedImageBase64).then(r => ({ model: 'Gemini', data: r })).catch(err => ({ model: 'Gemini', error: err.message })));
-      if (openaiKey) tasks.push(callOpenAI(openaiKey, prompt, selectedImageBase64).then(r => ({ model: 'ChatGPT', data: r })).catch(err => ({ model: 'ChatGPT', error: err.message })));
+      try {
+        const result = await callGemini(geminiKey, prompt, selectedImageBase64);
 
-      const results = await Promise.all(tasks);
-      const validResults = results.filter(r => r.data);
+        const newItem = {
+          id: Date.now().toString(),
+          name,
+          weight,
+          desc,
+          image: selectedImageBase64,
+          status: 'in_freezer',
+          createdAt: new Date().toLocaleDateString('zh-TW'),
+          eatenAt: null,
+          nutrition: {
+            calories: Math.round(Number(result.calories || 0)),
+            protein: Number(Number(result.protein || 0).toFixed(1)),
+            fat: Number(Number(result.fat || 0).toFixed(1)),
+            carbs: Number(Number(result.carbs || 0).toFixed(1)),
+            note: result.note || ''
+          }
+        };
 
-      if (validResults.length === 0) {
-        statusMsg.textContent = '❌ 估算失敗：' + results.map(r => `${r.model}: ${r.error}`).join(' | ');
+        items.unshift(newItem);
+        saveItems();
+        renderList();
+
+        // 重置表單
+        document.getElementById('itemForm').reset();
+        selectedImageBase64 = null;
+        document.getElementById('imagePreview').classList.add('hidden');
+        statusMsg.classList.add('hidden');
+      } catch (err) {
+        statusMsg.className = 'text-sm text-center text-rose-600 break-words';
+        statusMsg.textContent = '❌ 估算失敗：' + err.message;
+      } finally {
         submitBtn.disabled = false;
         submitBtn.classList.remove('opacity-60');
-        return;
       }
-
-      // 計算平均數
-      const avg = (key, decimals = 1) => {
-        const sum = validResults.reduce((acc, r) => acc + Number(r.data[key] || 0), 0);
-        const val = sum / validResults.length;
-        return decimals === 0 ? Math.round(val) : Number(val.toFixed(decimals));
-      };
-
-      const newItem = {
-        id: Date.now().toString(),
-        name,
-        weight,
-        desc,
-        image: selectedImageBase64,
-        status: 'in_freezer',
-        createdAt: new Date().toLocaleDateString('zh-TW'),
-        eatenAt: null,
-        avg: {
-          calories: avg('calories', 0),
-          protein: avg('protein', 1),
-          fat: avg('fat', 1),
-          carbs: avg('carbs', 1)
-        },
-        aiDetails: results.reduce((acc, r) => {
-          acc[r.model] = r.data || { error: r.error };
-          return acc;
-        }, {})
-      };
-
-      items.unshift(newItem);
-      saveItems();
-      renderList();
-
-      // 重置表單
-      document.getElementById('itemForm').reset();
-      selectedImageBase64 = null;
-      document.getElementById('imagePreview').classList.add('hidden');
-      statusMsg.classList.add('hidden');
-      submitBtn.disabled = false;
-      submitBtn.classList.remove('opacity-60');
     });
 
     function saveItems() {
@@ -373,8 +332,8 @@ ${selectedImageBase64 ? '請同時參考附上的照片。' : ''}
           : 'bg-amber-100 text-amber-800';
         const badgeText = isFreezer ? '❄️ 冷凍庫存中' : `✔️ 已完食 (${item.eatenAt})`;
 
-        const gemini = item.aiDetails.Gemini;
-        const chatgpt = item.aiDetails.ChatGPT;
+        // 相容舊資料格式
+        const n = item.nutrition || item.avg || { calories: 0, protein: 0, fat: 0, carbs: 0, note: '' };
 
         return `
           <article class="rounded-2xl border p-4 shadow-sm flex flex-col justify-between gap-3 transition ${cardStyle}">
@@ -387,44 +346,31 @@ ${selectedImageBase64 ? '請同時參考附上的照片。' : ''}
                     <button onclick="deleteItem('${item.id}')" class="text-xs text-slate-400 hover:text-rose-500">刪除</button>
                   </div>
                   <h3 class="font-bold text-slate-800 mt-1 truncate">${item.name} <span class="text-sm font-normal text-slate-500">(${item.weight}g)</span></h3>
-                  <p class="text-xs text-slate-600 mt-0.5 line-clamp-2">${item.desc}</p>
+                  ${item.desc ? `<p class="text-xs text-slate-600 mt-0.5 line-clamp-2">${item.desc}</p>` : ''}
                 </div>
               </div>
 
-              <!-- 平均數主顯示 -->
+              <!-- 營養素顯示 -->
               <div class="mt-3 grid grid-cols-4 gap-2 text-center bg-slate-50 rounded-xl p-2 border border-slate-200/70">
                 <div>
-                  <div class="text-[11px] text-slate-500">平均熱量</div>
-                  <div class="font-bold text-sky-700">${item.avg.calories}<span class="text-[10px] font-normal"> kcal</span></div>
+                  <div class="text-[11px] text-slate-500">熱量</div>
+                  <div class="font-bold text-sky-700">${n.calories}<span class="text-[10px] font-normal"> kcal</span></div>
                 </div>
                 <div>
                   <div class="text-[11px] text-slate-500">蛋白質</div>
-                  <div class="font-semibold text-slate-700">${item.avg.protein}g</div>
+                  <div class="font-semibold text-slate-700">${n.protein}g</div>
                 </div>
                 <div>
                   <div class="text-[11px] text-slate-500">脂肪</div>
-                  <div class="font-semibold text-slate-700">${item.avg.fat}g</div>
+                  <div class="font-semibold text-slate-700">${n.fat}g</div>
                 </div>
                 <div>
                   <div class="text-[11px] text-slate-500">碳水</div>
-                  <div class="font-semibold text-slate-700">${item.avg.carbs}g</div>
+                  <div class="font-semibold text-slate-700">${n.carbs}g</div>
                 </div>
               </div>
 
-              <!-- 各自 AI 估計結果 -->
-              <details class="mt-2 text-xs">
-                <summary class="cursor-pointer text-sky-600 font-medium hover:underline">查看 Gemini & ChatGPT 各自估計結果</summary>
-                <div class="mt-2 space-y-1.5 bg-white p-2.5 rounded-lg border border-slate-200">
-                  ${gemini ? (gemini.error
-                    ? `<div class="text-rose-500">Gemini 失敗：${gemini.error}</div>`
-                    : `<div><span class="font-semibold text-indigo-600">Gemini：</span>${gemini.calories} kcal (蛋白 ${gemini.protein}g / 脂 ${gemini.fat}g / 碳 ${gemini.carbs}g)<div class="text-slate-400">${gemini.note || ''}</div></div>`
-                  ) : ''}
-                  ${chatgpt ? (chatgpt.error
-                    ? `<div class="text-rose-500">ChatGPT 失敗：${chatgpt.error}</div>`
-                    : `<div><span class="font-semibold text-emerald-600">ChatGPT：</span>${chatgpt.calories} kcal (蛋白 ${chatgpt.protein}g / 脂 ${chatgpt.fat}g / 碳 ${chatgpt.carbs}g)<div class="text-slate-400">${chatgpt.note || ''}</div></div>`
-                  ) : ''}
-                </div>
-              </details>
+              ${n.note ? `<p class="mt-2 text-xs text-slate-500 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">💡 Gemini 備註：${n.note}</p>` : ''}
             </div>
 
             <button onclick="toggleStatus('${item.id}')" class="w-full py-1.5 rounded-lg text-sm font-medium transition ${isFreezer ? 'bg-slate-800 hover:bg-slate-700 text-white' : 'bg-white border border-slate-300 hover:bg-slate-50 text-slate-700'}">
