@@ -210,7 +210,66 @@
       if (!item) return;
       const n = item.nutrition || item.avg || { calories: 0, protein: 0, fat: 0, carbs: 0, note: '' };
       document.getElementById('editItemId').value = item.id;
-      document.getElementById('editItemTitle').textContent = `${item.name} (${item.weight}g)`; document.getElementById('editCalories').value = n.calories ?? 0; document.getElementById('editProtein').value = n.protein ?? 0; document.getElementById('editFat').value = n.fat ?? 0; document.getElementById('editCarbs').value = n.carbs ?? 0; document.getElementById('editNote').value = n.note \vert{}\vert{} ''; toggleModal('editModal'); }  function saveEditNutrition() { const id = document.getElementById('editItemId').value; const item = items.find(i => i.id === id); if (!item) return; item.nutrition = { calories: Math.round(Number(document.getElementById('editCalories').value \vert{}\vert{} 0)), protein: Number(Number(document.getElementById('editProtein').value \vert{}\vert{} 0).toFixed(1)), fat: Number(Number(document.getElementById('editFat').value \vert{}\vert{} 0).toFixed(1)), carbs: Number(Number(document.getElementById('editCarbs').value \vert{}\vert{} 0).toFixed(1)), note: document.getElementById('editNote').value.trim() }; saveItems(); renderList(); toggleModal('editModal'); }  async function callGemini(apiKey, prompt, base64DataUrl) { const models = ['gemini-3.5-flash-lite']; const parts = [{ text: prompt }]; if (base64DataUrl) { parts.push({ inline_data: { mime_type: selectedImageMime, data: base64DataUrl.split(',')[1] } }); }  let lastError = ''; for (const model of models) { const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json' } }) });  if (res.ok) { const data = await res.json(); const text = data.candidates[0].content.parts[0].text; return JSON.parse(text); }  let errDetail = ''; try { const errJson = await res.json(); errDetail = errJson.error?.message \vert{}\vert{} ''; } catch (_) {} lastError = `Gemini ${model} (${res.status}):${errDetail}`;
+      document.getElementById('editItemTitle').textContent = `${item.name} (${item.weight}g)`;
+      document.getElementById('editCalories').value = n.calories ?? 0;
+      document.getElementById('editProtein').value = n.protein ?? 0;
+      document.getElementById('editFat').value = n.fat ?? 0;
+      document.getElementById('editCarbs').value = n.carbs ?? 0;
+      document.getElementById('editNote').value = n.note || '';
+      toggleModal('editModal');
+    }
+
+    function saveEditNutrition() {
+      const id = document.getElementById('editItemId').value;
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      item.nutrition = {
+        calories: Math.round(Number(document.getElementById('editCalories').value || 0)),
+        protein: Number(Number(document.getElementById('editProtein').value || 0).toFixed(1)),
+        fat: Number(Number(document.getElementById('editFat').value || 0).toFixed(1)),
+        carbs: Number(Number(document.getElementById('editCarbs').value || 0).toFixed(1)),
+        note: document.getElementById('editNote').value.trim()
+      };
+      saveItems();
+      renderList();
+      toggleModal('editModal');
+    }
+
+    async function callGemini(apiKey, prompt, base64DataUrl) {
+      const models = ['gemini-3.5-flash-lite'];
+      const parts = [{ text: prompt }];
+      if (base64DataUrl) {
+        parts.push({
+          inline_data: {
+            mime_type: selectedImageMime,
+            data: base64DataUrl.split(',')[1]
+          }
+        });
+      }
+
+      let lastError = '';
+      for (const model of models) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          const text = data.candidates[0].content.parts[0].text;
+          return JSON.parse(text);
+        }
+
+        let errDetail = '';
+        try {
+          const errJson = await res.json();
+          errDetail = errJson.error?.message || '';
+        } catch (_) {}
+        lastError = `Gemini ${model} (${res.status}): ${errDetail}`;
 
         if (res.status !== 404) {
           throw new Error(lastError);
@@ -290,7 +349,27 @@ ${selectedImageBase64 ? '請同時參考附上的照片。' : ''}
         selectedImageBase64 = null;
         document.getElementById('imagePreview').classList.add('hidden');
         statusMsg.className = 'text-sm text-center text-[#5B7A67] font-medium';
-        statusMsg.textContent = `✅ 已成功估算「${name}」並加入冷凍庫！`; } catch (err) { statusMsg.className = 'text-sm text-center text-[#A95C5C] break-words'; statusMsg.textContent = '❌ 估算失敗：' + err.message; } finally { submitBtn.disabled = false; submitBtn.classList.remove('opacity-60'); } }  function saveItems() { localStorage.setItem('freezer_items_v1', JSON.stringify(items)); }  function setTab(tab) { currentTab = tab; document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('bg-white', 'text-stone-800', 'shadow-xs'); btn.classList.add('text-stone-500'); }); const active = document.getElementById(`tab-${tab}`);
+        statusMsg.textContent = `✅ 已成功估算「${name}」並加入冷凍庫！`;
+      } catch (err) {
+        statusMsg.className = 'text-sm text-center text-[#A95C5C] break-words';
+        statusMsg.textContent = '❌ 估算失敗：' + err.message;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-60');
+      }
+    }
+
+    function saveItems() {
+      localStorage.setItem('freezer_items_v1', JSON.stringify(items));
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-stone-800', 'shadow-xs');
+        btn.classList.add('text-stone-500');
+      });
+      const active = document.getElementById(`tab-${tab}`);
       active.classList.add('bg-white', 'text-stone-800', 'shadow-xs');
       active.classList.remove('text-stone-500');
       renderList();
@@ -357,7 +436,8 @@ ${selectedImageBase64 ? '請同時參考附上的照片。' : ''}
                       <button type="button" onclick="deleteItem('${item.id}')" class="text-xs text-stone-400 hover:text-[#A95C5C]">刪除</button>
                     </div>
                   </div>
-                  <h3 class="font-bold text-stone-700 mt-2 truncate">${item.name} <span class="text-sm font-normal text-stone-500">(${item.weight}g)</span></h3>${item.desc ? `<p class="text-xs text-stone-500 mt-1 line-clamp-2">${item.desc}</p>` : ''}
+                  <h3 class="font-bold text-stone-700 mt-2 truncate">${item.name} <span class="text-sm font-normal text-stone-500">(${item.weight}g)</span></h3>
+                  ${item.desc ? `<p class="text-xs text-stone-500 mt-1 line-clamp-2">${item.desc}</p>` : ''}
                 </div>
               </div>
 
@@ -372,4 +452,24 @@ ${selectedImageBase64 ? '請同時參考附上的照片。' : ''}
                 </div>
                 <div>
                   <div class="text-[11px] text-stone-500 mb-0.5">脂肪</div>
-                  <div class="font-semibold text-stone-600 text-sm sm:text-
+                  <div class="font-semibold text-stone-600 text-sm sm:text-base">${n.fat}g</div>
+                </div>
+                <div>
+                  <div class="text-[11px] text-stone-500 mb-0.5">碳水</div>
+                  <div class="font-semibold text-stone-600 text-sm sm:text-base">${n.carbs}g</div>
+                </div>
+              </div>
+
+              ${n.note ? `<p class="text-xs text-stone-500 bg-[#FCFBF9] px-3.5 py-2.5 rounded-xl border border-stone-200/70 leading-relaxed break-words">💡 備註：${n.note}</p>` : ''}
+            </div>
+
+            <button type="button" onclick="toggleStatus('${item.id}')" class="w-full py-2.5 rounded-xl text-sm font-medium transition ${isFreezer ? 'bg-[#7A7269] hover:bg-[#665F57] text-[#FCFBF9]' : 'bg-white border border-stone-300 hover:bg-stone-50 text-stone-700'}">
+              ${isFreezer ? '🍽️ 標記為已吃完' : '↩️ 放回冷凍庫'}
+            </button>
+          </article>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
