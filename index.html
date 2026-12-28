@@ -34,17 +34,17 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="sm:col-span-2">
             <label class="block text-sm font-medium text-stone-600 mb-1">品名 / 口味 *</label>
-            <input type="text" id="itemName" placeholder="例如：好市多原味貝果、黑糖乳酪饅頭" class="w-full border border-stone-200 bg-[#FAF8F5] rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-stone-300 focus:border-stone-400 outline-none transition" />
+            <input type="text" id="itemName" class="w-full border border-stone-200 bg-[#FAF8F5] rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-stone-300 focus:border-stone-400 outline-none transition" />
           </div>
           <div>
             <label class="block text-sm font-medium text-stone-600 mb-1">重量 (克) *</label>
-            <input type="number" id="itemWeight" min="1" placeholder="例如：120" class="w-full border border-stone-200 bg-[#FAF8F5] rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-stone-300 focus:border-stone-400 outline-none transition" />
+            <input type="number" id="itemWeight" min="1" class="w-full border border-stone-200 bg-[#FAF8F5] rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-stone-300 focus:border-stone-400 outline-none transition" />
           </div>
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-stone-600 mb-1">文字描述（選填：可不填）</label>
-          <textarea id="itemDesc" rows="2" placeholder="例如：無包餡，或是裡面包了大約 20g 的奶油乳酪丁（不填也可以）" class="w-full border border-stone-200 bg-[#FAF8F5] rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-stone-300 focus:border-stone-400 outline-none transition"></textarea>
+          <label class="block text-sm font-medium text-stone-600 mb-1">文字描述</label>
+          <textarea id="itemDesc" rows="2" class="w-full border border-stone-200 bg-[#FAF8F5] rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-stone-300 focus:border-stone-400 outline-none transition"></textarea>
         </div>
 
         <div>
@@ -79,7 +79,7 @@
       </div>
 
       <!-- 卡片列表 -->
-      <div id="itemList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="itemList" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
     </section>
   </main>
 
@@ -95,7 +95,7 @@
       </p>
       <div>
         <label class="block text-sm font-medium text-stone-600 mb-1">Gemini API Key</label>
-        <input type="password" id="geminiKeyInput" placeholder="貼上你的 Gemini API Key" class="w-full border border-stone-200 bg-white rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-stone-300 outline-none" />
+        <input type="password" id="geminiKeyInput" class="w-full border border-stone-200 bg-white rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-stone-300 outline-none" />
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="toggleModal('settingsModal')" class="px-4 py-2 text-sm text-stone-500 hover:bg-stone-100 rounded-xl">取消</button>
@@ -132,8 +132,8 @@
         </div>
       </div>
       <div>
-        <label class="block text-xs font-medium text-stone-600 mb-1">備註說明（選填）</label>
-        <input type="text" id="editNote" placeholder="例如：已依包裝營養標示更新" class="w-full border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-stone-300 outline-none" />
+        <label class="block text-xs font-medium text-stone-600 mb-1">備註說明</label>
+        <input type="text" id="editNote" class="w-full border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-stone-300 outline-none" />
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="toggleModal('editModal')" class="px-4 py-2 text-sm text-stone-500 hover:bg-stone-100 rounded-xl">取消</button>
@@ -210,66 +210,7 @@
       if (!item) return;
       const n = item.nutrition || item.avg || { calories: 0, protein: 0, fat: 0, carbs: 0, note: '' };
       document.getElementById('editItemId').value = item.id;
-      document.getElementById('editItemTitle').textContent = `${item.name} (${item.weight}g)`;
-      document.getElementById('editCalories').value = n.calories ?? 0;
-      document.getElementById('editProtein').value = n.protein ?? 0;
-      document.getElementById('editFat').value = n.fat ?? 0;
-      document.getElementById('editCarbs').value = n.carbs ?? 0;
-      document.getElementById('editNote').value = n.note || '';
-      toggleModal('editModal');
-    }
-
-    function saveEditNutrition() {
-      const id = document.getElementById('editItemId').value;
-      const item = items.find(i => i.id === id);
-      if (!item) return;
-      item.nutrition = {
-        calories: Math.round(Number(document.getElementById('editCalories').value || 0)),
-        protein: Number(Number(document.getElementById('editProtein').value || 0).toFixed(1)),
-        fat: Number(Number(document.getElementById('editFat').value || 0).toFixed(1)),
-        carbs: Number(Number(document.getElementById('editCarbs').value || 0).toFixed(1)),
-        note: document.getElementById('editNote').value.trim()
-      };
-      saveItems();
-      renderList();
-      toggleModal('editModal');
-    }
-
-    async function callGemini(apiKey, prompt, base64DataUrl) {
-      const models = ['gemini-3.5-flash-lite'];
-      const parts = [{ text: prompt }];
-      if (base64DataUrl) {
-        parts.push({
-          inline_data: {
-            mime_type: selectedImageMime,
-            data: base64DataUrl.split(',')[1]
-          }
-        });
-      }
-
-      let lastError = '';
-      for (const model of models) {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          const text = data.candidates[0].content.parts[0].text;
-          return JSON.parse(text);
-        }
-
-        let errDetail = '';
-        try {
-          const errJson = await res.json();
-          errDetail = errJson.error?.message || '';
-        } catch (_) {}
-        lastError = `${model} (${res.status}): ${errDetail}`;
+      document.getElementById('editItemTitle').textContent = `${item.name} (${item.weight}g)`; document.getElementById('editCalories').value = n.calories ?? 0; document.getElementById('editProtein').value = n.protein ?? 0; document.getElementById('editFat').value = n.fat ?? 0; document.getElementById('editCarbs').value = n.carbs ?? 0; document.getElementById('editNote').value = n.note \vert{}\vert{} ''; toggleModal('editModal'); }  function saveEditNutrition() { const id = document.getElementById('editItemId').value; const item = items.find(i => i.id === id); if (!item) return; item.nutrition = { calories: Math.round(Number(document.getElementById('editCalories').value \vert{}\vert{} 0)), protein: Number(Number(document.getElementById('editProtein').value \vert{}\vert{} 0).toFixed(1)), fat: Number(Number(document.getElementById('editFat').value \vert{}\vert{} 0).toFixed(1)), carbs: Number(Number(document.getElementById('editCarbs').value \vert{}\vert{} 0).toFixed(1)), note: document.getElementById('editNote').value.trim() }; saveItems(); renderList(); toggleModal('editModal'); }  async function callGemini(apiKey, prompt, base64DataUrl) { const models = ['gemini-3.5-flash-lite']; const parts = [{ text: prompt }]; if (base64DataUrl) { parts.push({ inline_data: { mime_type: selectedImageMime, data: base64DataUrl.split(',')[1] } }); }  let lastError = ''; for (const model of models) { const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json' } }) });  if (res.ok) { const data = await res.json(); const text = data.candidates[0].content.parts[0].text; return JSON.parse(text); }  let errDetail = ''; try { const errJson = await res.json(); errDetail = errJson.error?.message \vert{}\vert{} ''; } catch (_) {} lastError = `Gemini ${model} (${res.status}):${errDetail}`;
 
         if (res.status !== 404) {
           throw new Error(lastError);
@@ -280,6 +221,7 @@
 
     async function handleEstimate() {
       const geminiKey = localStorage.getItem('gemini_api_key');
+
       if (!geminiKey) {
         alert('請先點擊右上角「API 設定」填入 Gemini API Key！');
         toggleModal('settingsModal');
@@ -348,27 +290,7 @@ ${selectedImageBase64 ? '請同時參考附上的照片。' : ''}
         selectedImageBase64 = null;
         document.getElementById('imagePreview').classList.add('hidden');
         statusMsg.className = 'text-sm text-center text-[#5B7A67] font-medium';
-        statusMsg.textContent = `✅ 已成功估算「${name}」並加入冷凍庫！`;
-      } catch (err) {
-        statusMsg.className = 'text-sm text-center text-[#A95C5C] break-words';
-        statusMsg.textContent = '❌ 估算失敗：' + err.message;
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.classList.remove('opacity-60');
-      }
-    }
-
-    function saveItems() {
-      localStorage.setItem('freezer_items_v1', JSON.stringify(items));
-    }
-
-    function setTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('bg-white', 'text-stone-800', 'shadow-xs');
-        btn.classList.add('text-stone-500');
-      });
-      const active = document.getElementById(`tab-${tab}`);
+        statusMsg.textContent = `✅ 已成功估算「${name}」並加入冷凍庫！`; } catch (err) { statusMsg.className = 'text-sm text-center text-[#A95C5C] break-words'; statusMsg.textContent = '❌ 估算失敗：' + err.message; } finally { submitBtn.disabled = false; submitBtn.classList.remove('opacity-60'); } }  function saveItems() { localStorage.setItem('freezer_items_v1', JSON.stringify(items)); }  function setTab(tab) { currentTab = tab; document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('bg-white', 'text-stone-800', 'shadow-xs'); btn.classList.add('text-stone-500'); }); const active = document.getElementById(`tab-${tab}`);
       active.classList.add('bg-white', 'text-stone-800', 'shadow-xs');
       active.classList.remove('text-stone-500');
       renderList();
@@ -423,52 +345,31 @@ ${selectedImageBase64 ? '請同時參考附上的照片。' : ''}
         const n = item.nutrition || item.avg || { calories: 0, protein: 0, fat: 0, carbs: 0, note: '' };
 
         return `
-          <article class="rounded-3xl border p-4.5 shadow-xs flex flex-col justify-between gap-3 transition ${cardStyle}">
-            <div>
-              <div class="flex items-start gap-3">
-                ${item.image ? `<img src="${item.image}" class="w-20 h-20 object-cover rounded-2xl border border-stone-200 shrink-0" />` : `<div class="w-20 h-20 rounded-2xl bg-[#F5F0EA] border border-stone-200/70 flex items-center justify-center text-3xl shrink-0">🥯</div>`}
+          <article class="rounded-3xl border p-6 overflow-hidden shadow-xs flex flex-col justify-between gap-4 transition ${cardStyle}">
+            <div class="space-y-4">
+              <div class="flex items-start gap-4">
+                ${item.image ? `<img src="${item.image}" class="w-18 h-18 sm:w-20 sm:h-20 object-cover rounded-2xl border border-stone-200 shrink-0" />` : `<div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#F5F0EA] border border-stone-200/70 flex items-center justify-center text-2xl sm:text-3xl shrink-0">🥯</div>`}
                 <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${badgeStyle}">${badgeText}</span>
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-3 shrink-0">
                       <button type="button" onclick="openEditModal('${item.id}')" class="text-xs text-[#8C7A6B] hover:text-stone-900 font-medium">編輯營養</button>
                       <button type="button" onclick="deleteItem('${item.id}')" class="text-xs text-stone-400 hover:text-[#A95C5C]">刪除</button>
                     </div>
                   </div>
-                  <h3 class="font-bold text-stone-700 mt-1.5 truncate">${item.name} <span class="text-sm font-normal text-stone-500">(${item.weight}g)</span></h3>
-                  ${item.desc ? `<p class="text-xs text-stone-500 mt-0.5 line-clamp-2">${item.desc}</p>` : ''}
+                  <h3 class="font-bold text-stone-700 mt-2 truncate">${item.name} <span class="text-sm font-normal text-stone-500">(${item.weight}g)</span></h3>${item.desc ? `<p class="text-xs text-stone-500 mt-1 line-clamp-2">${item.desc}</p>` : ''}
                 </div>
               </div>
 
-              <div class="mt-3.5 grid grid-cols-4 gap-2 text-center bg-[#F9F6F2] rounded-2xl p-2.5 border border-stone-200/60">
+              <div class="grid grid-cols-4 gap-2 text-center bg-[#F9F6F2] rounded-2xl p-3 border border-stone-200/60">
                 <div>
-                  <div class="text-[11px] text-stone-500">熱量</div>
-                  <div class="font-bold text-stone-700">${n.calories}<span class="text-[10px] font-normal"> kcal</span></div>
+                  <div class="text-[11px] text-stone-500 mb-0.5">熱量</div>
+                  <div class="font-bold text-stone-700 text-sm sm:text-base">${n.calories}<span class="text-[10px] font-normal"> kcal</span></div>
                 </div>
                 <div>
-                  <div class="text-[11px] text-stone-500">蛋白質</div>
-                  <div class="font-semibold text-stone-600">${n.protein}g</div>
+                  <div class="text-[11px] text-stone-500 mb-0.5">蛋白質</div>
+                  <div class="font-semibold text-stone-600 text-sm sm:text-base">${n.protein}g</div>
                 </div>
                 <div>
-                  <div class="text-[11px] text-stone-500">脂肪</div>
-                  <div class="font-semibold text-stone-600">${n.fat}g</div>
-                </div>
-                <div>
-                  <div class="text-[11px] text-stone-500">碳水</div>
-                  <div class="font-semibold text-stone-600">${n.carbs}g</div>
-                </div>
-              </div>
-
-              ${n.note ? `<p class="mt-2.5 text-xs text-stone-500 bg-white px-3 py-1.5 rounded-xl border border-stone-200/70">💡 備註：${n.note}</p>` : ''}
-            </div>
-
-            <button type="button" onclick="toggleStatus('${item.id}')" class="w-full py-2 rounded-xl text-sm font-medium transition ${isFreezer ? 'bg-[#7A7269] hover:bg-[#665F57] text-[#FCFBF9]' : 'bg-white border border-stone-300 hover:bg-stone-50 text-stone-700'}">
-              ${isFreezer ? '🍽️ 標記為已吃完' : '↩️ 放回冷凍庫'}
-            </button>
-          </article>
-        `;
-      }).join('');
-    }
-  </script>
-</body>
-</html>
+                  <div class="text-[11px] text-stone-500 mb-0.5">脂肪</div>
+                  <div class="font-semibold text-stone-600 text-sm sm:text-
