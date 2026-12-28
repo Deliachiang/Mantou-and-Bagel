@@ -15,7 +15,7 @@
         <h1 class="text-xl font-bold text-slate-800">❄️ 冷凍庫存管家</h1>
         <p class="text-xs text-slate-500">饅頭 / 貝果 · Gemini AI 營養估算</p>
       </div>
-      <button onclick="toggleModal('settingsModal')" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition">
+      <button type="button" onclick="toggleModal('settingsModal')" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition">
         ⚙️ API 設定
       </button>
     </div>
@@ -23,18 +23,18 @@
 
   <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- 新增表單 -->
+    <!-- 新增表單（加上 onsubmit="return false;" 徹底防止重整） -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
       <h2 class="text-lg font-bold mb-4">➕ 新增冷凍庫品項</h2>
-      <form id="itemForm" class="space-y-4">
+      <form id="itemForm" onsubmit="return false;" class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="sm:col-span-2">
             <label class="block text-sm font-medium text-slate-700 mb-1">品名 / 口味 *</label>
-            <input type="text" id="itemName" required placeholder="例如：好市多原味貝果、黑糖乳酪饅頭" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+            <input type="text" id="itemName" placeholder="例如：好市多原味貝果、黑糖乳酪饅頭" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
           </div>
           <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">重量 (克) *</label>
-            <input type="number" id="itemWeight" required min="1" placeholder="例如：120" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+            <input type="number" id="itemWeight" min="1" placeholder="例如：120" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
           </div>
         </div>
 
@@ -51,7 +51,7 @@
           </div>
         </div>
 
-        <button type="submit" id="submitBtn" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+        <button type="button" id="submitBtn" onclick="handleEstimate()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
           <span>✨ 呼叫 Gemini 估算並加入冷凍庫</span>
         </button>
         <p id="statusMsg" class="text-sm text-center text-sky-700 hidden"></p>
@@ -62,13 +62,13 @@
     <section>
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div class="inline-flex bg-slate-200/70 p-1 rounded-xl">
-          <button onclick="setTab('in_freezer')" id="tab-in_freezer" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition bg-white text-sky-700 shadow-sm">
+          <button type="button" onclick="setTab('in_freezer')" id="tab-in_freezer" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition bg-white text-sky-700 shadow-sm">
             ❄️ 冷凍庫存中 (<span id="count-freezer">0</span>)
           </button>
-          <button onclick="setTab('eaten')" id="tab-eaten" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition text-slate-600">
+          <button type="button" onclick="setTab('eaten')" id="tab-eaten" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition text-slate-600">
             ✔️ 已吃完 (<span id="count-eaten">0</span>)
           </button>
-          <button onclick="setTab('all')" id="tab-all" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition text-slate-600">
+          <button type="button" onclick="setTab('all')" id="tab-all" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition text-slate-600">
             全部 (<span id="count-all">0</span>)
           </button>
         </div>
@@ -84,11 +84,316 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold">⚙️ 設定 Gemini API 金鑰</h3>
-        <button onclick="toggleModal('settingsModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+        <button type="button" onclick="toggleModal('settingsModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
       </div>
       <p class="text-xs text-slate-500 leading-relaxed">
         金鑰只會儲存在您瀏覽器的 <code>localStorage</code> 中，不會傳送到任何第三方伺服器，也不會上傳至 GitHub。
       </p>
       <div>
         <label class="block text-sm font-medium text-slate-700 mb-1">Gemini API Key</label>
-        <input type
+        <input type="password" id="geminiKeyInput" placeholder="貼上你的 Gemini API Key" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="toggleModal('settingsModal')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">取消</button>
+        <button type="button" onclick="saveKeys()" class="px-4 py-2 text-sm bg-sky-600 text-white rounded-lg hover:bg-sky-700 font-medium">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let items = [];
+    try {
+      items = JSON.parse(localStorage.getItem('freezer_items_v1') || '[]');
+      if (!Array.isArray(items)) items = [];
+    } catch (e) {
+      items = [];
+    }
+
+    let currentTab = 'in_freezer';
+    let selectedImageBase64 = null;
+    let selectedImageMime = 'image/jpeg';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('geminiKeyInput').value = localStorage.getItem('gemini_api_key') || '';
+      renderList();
+    });
+
+    document.getElementById('itemImage').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxSize = 600;
+          let width = img.width;
+          let height = img.height;
+          if (width > height && width > maxSize) {
+            height *= maxSize / width;
+            width = maxSize;
+          } else if (height > maxSize) {
+            width *= maxSize / height;
+            height = maxSize;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+          selectedImageBase64 = dataUrl;
+          selectedImageMime = 'image/jpeg';
+          const preview = document.getElementById('imagePreview');
+          preview.src = dataUrl;
+          preview.classList.remove('hidden');
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function toggleModal(id) {
+      const el = document.getElementById(id);
+      el.classList.toggle('hidden');
+      el.classList.toggle('flex');
+    }
+
+    function saveKeys() {
+      localStorage.setItem('gemini_api_key', document.getElementById('geminiKeyInput').value.trim());
+      toggleModal('settingsModal');
+      alert('Gemini API 金鑰已儲存在本機瀏覽器！');
+    }
+
+    async function callGemini(apiKey, prompt, base64DataUrl) {
+      const models = ['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-2.5-flash'];
+      const parts = [{ text: prompt }];
+      if (base64DataUrl) {
+        parts.push({
+          inline_data: {
+            mime_type: selectedImageMime,
+            data: base64DataUrl.split(',')[1]
+          }
+        });
+      }
+
+      let lastError = '';
+      for (const model of models) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          const text = data.candidates[0].content.parts[0].text;
+          return JSON.parse(text);
+        }
+
+        let errDetail = '';
+        try {
+          const errJson = await res.json();
+          errDetail = errJson.error?.message || '';
+        } catch (_) {}
+        lastError = `${model} (${res.status}): ${errDetail}`;
+
+        if (res.status !== 404) {
+          throw new Error(lastError);
+        }
+      }
+      throw new Error(lastError);
+    }
+
+    async function handleEstimate() {
+      const geminiKey = localStorage.getItem('gemini_api_key');
+      if (!geminiKey) {
+        alert('請先點擊右上角「API 設定」填入 Gemini API Key！');
+        toggleModal('settingsModal');
+        return;
+      }
+
+      const name = document.getElementById('itemName').value.trim();
+      const weight = Number(document.getElementById('itemWeight').value);
+      const desc = document.getElementById('itemDesc').value.trim();
+
+      if (!name || !weight || weight <= 0) {
+        alert('請填寫「品名 / 口味」與正確的「重量 (克)」！');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      const statusMsg = document.getElementById('statusMsg');
+
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-60');
+      statusMsg.classList.remove('hidden');
+      statusMsg.className = 'text-sm text-center text-sky-700';
+      statusMsg.textContent = '⏳ 正在請 Gemini 分析成分與營養素，請稍候...';
+
+      const prompt = `你是一位專業營養師。我有一顆冷凍的饅頭或貝果，資訊如下：
+品名/口味：${name}
+總重量：${weight} 克
+${desc ? `補充描述：${desc}` : '補充描述：（無）'}
+${selectedImageBase64 ? '請同時參考附上的照片。' : ''}
+
+請估算這整顆食物（${weight}g）的總熱量與三大營養素，並「嚴格只回傳 JSON 格式」，包含以下欄位：
+{
+  "calories": 數字 (kcal，整數),
+  "protein": 數字 (克，小數點一位),
+  "fat": 數字 (克，小數點一位),
+  "carbs": 數字 (克，小數點一位),
+  "note": "簡短一句話說明你的估算依據（25字內）"
+}`;
+
+      try {
+        const result = await callGemini(geminiKey, prompt, selectedImageBase64);
+
+        const newItem = {
+          id: Date.now().toString(),
+          name,
+          weight,
+          desc,
+          image: selectedImageBase64,
+          status: 'in_freezer',
+          createdAt: new Date().toLocaleDateString('zh-TW'),
+          eatenAt: null,
+          nutrition: {
+            calories: Math.round(Number(result.calories || 0)),
+            protein: Number(Number(result.protein || 0).toFixed(1)),
+            fat: Number(Number(result.fat || 0).toFixed(1)),
+            carbs: Number(Number(result.carbs || 0).toFixed(1)),
+            note: result.note || ''
+          }
+        };
+
+        items.unshift(newItem);
+        saveItems();
+        renderList();
+
+        document.getElementById('itemForm').reset();
+        selectedImageBase64 = null;
+        document.getElementById('imagePreview').classList.add('hidden');
+        statusMsg.className = 'text-sm text-center text-emerald-600 font-medium';
+        statusMsg.textContent = `✅ 已成功估算「${name}」並加入冷凍庫！`;
+      } catch (err) {
+        statusMsg.className = 'text-sm text-center text-rose-600 break-words';
+        statusMsg.textContent = '❌ 估算失敗：' + err.message;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-60');
+      }
+    }
+
+    function saveItems() {
+      localStorage.setItem('freezer_items_v1', JSON.stringify(items));
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-sky-700', 'shadow-sm');
+        btn.classList.add('text-slate-600');
+      });
+      const active = document.getElementById(`tab-${tab}`);
+      active.classList.add('bg-white', 'text-sky-700', 'shadow-sm');
+      active.classList.remove('text-slate-600');
+      renderList();
+    }
+
+    function toggleStatus(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      if (item.status === 'in_freezer') {
+        item.status = 'eaten';
+        item.eatenAt = new Date().toLocaleDateString('zh-TW');
+      } else {
+        item.status = 'in_freezer';
+        item.eatenAt = null;
+      }
+      saveItems();
+      renderList();
+    }
+
+    function deleteItem(id) {
+      if (!confirm('確定要刪除這筆紀錄嗎？')) return;
+      items = items.filter(i => i.id !== id);
+      saveItems();
+      renderList();
+    }
+
+    function renderList() {
+      const freezerCount = items.filter(i => i.status === 'in_freezer').length;
+      const eatenCount = items.filter(i => i.status === 'eaten').length;
+      document.getElementById('count-freezer').textContent = freezerCount;
+      document.getElementById('count-eaten').textContent = eatenCount;
+      document.getElementById('count-all').textContent = items.length;
+
+      const filtered = items.filter(i => currentTab === 'all' ? true : i.status === currentTab);
+      const container = document.getElementById('itemList');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 bg-white rounded-2xl border border-dashed border-slate-300">目前這裡沒有任何紀錄喔！</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isFreezer = item.status === 'in_freezer';
+        const cardStyle = isFreezer
+          ? 'bg-white border-sky-200 ring-1 ring-sky-100'
+          : 'bg-slate-100/80 border-slate-200 opacity-80';
+        const badgeStyle = isFreezer
+          ? 'bg-sky-100 text-sky-700'
+          : 'bg-amber-100 text-amber-800';
+        const badgeText = isFreezer ? '❄️ 冷凍庫存中' : `✔️ 已完食 (${item.eatenAt})`;
+
+        const n = item.nutrition || item.avg || { calories: 0, protein: 0, fat: 0, carbs: 0, note: '' };
+
+        return `
+          <article class="rounded-2xl border p-4 shadow-sm flex flex-col justify-between gap-3 transition ${cardStyle}">
+            <div>
+              <div class="flex items-start gap-3">
+                ${item.image ? `<img src="${item.image}" class="w-20 h-20 object-cover rounded-xl border border-slate-200 shrink-0" />` : `<div class="w-20 h-20 rounded-xl bg-slate-200 flex items-center justify-center text-2xl shrink-0">🥯</div>`}
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${badgeStyle}">${badgeText}</span>
+                    <button type="button" onclick="deleteItem('${item.id}')" class="text-xs text-slate-400 hover:text-rose-500">刪除</button>
+                  </div>
+                  <h3 class="font-bold text-slate-800 mt-1 truncate">${item.name} <span class="text-sm font-normal text-slate-500">(${item.weight}g)</span></h3>
+                  ${item.desc ? `<p class="text-xs text-slate-600 mt-0.5 line-clamp-2">${item.desc}</p>` : ''}
+                </div>
+              </div>
+
+              <div class="mt-3 grid grid-cols-4 gap-2 text-center bg-slate-50 rounded-xl p-2 border border-slate-200/70">
+                <div>
+                  <div class="text-[11px] text-slate-500">熱量</div>
+                  <div class="font-bold text-sky-700">${n.calories}<span class="text-[10px] font-normal"> kcal</span></div>
+                </div>
+                <div>
+                  <div class="text-[11px] text-slate-500">蛋白質</div>
+                  <div class="font-semibold text-slate-700">${n.protein}g</div>
+                </div>
+                <div>
+                  <div class="text-[11px] text-slate-500">脂肪</div>
+                  <div class="font-semibold text-slate-700">${n.fat}g</div>
+                </div>
+                <div>
+                  <div class="text-[11px] text-slate-500">碳水</div>
+                  <div class="font-semibold text-slate-700">${n.carbs}g</div>
+                </div>
+              </div>
+
+              ${n.note ? `<p class="mt-2 text-xs text-slate-500 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">💡 Gemini 備註：${n.note}</p>` : ''}
+            </div>
+
+            <button type="button" onclick="toggleStatus('${item.id}')" class="w-full py-1.5 rounded-lg text-sm font-medium transition ${isFreezer ? 'bg-slate-800 hover:bg-slate-700 text-white' : 'bg-white border border-slate-300 hover:bg-slate-50 text-slate-700'}">
+              ${isFreezer ? '🍽️ 標記為已吃完' : '↩️ 放回冷凍庫'}
+            </button>
+          </article>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
