@@ -62,7 +62,7 @@
       </form>
     </section>
 
-    <!-- 頁籤切換 -->
+    <!-- 頁籤切換與匯出/匯入 -->
     <section>
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div class="inline-flex bg-[#EFEAE3] p-1 rounded-2xl border border-stone-200/70">
@@ -75,6 +75,16 @@
           <button type="button" onclick="setTab('all')" id="tab-all" class="tab-btn px-4 py-1.5 rounded-xl text-sm font-medium transition text-stone-500 hover:text-stone-800">
             全部 (<span id="count-all">0</span>)
           </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exportRecords()" class="text-xs sm:text-sm bg-[#F2ECE4] hover:bg-[#E8DFD5] text-stone-700 border border-stone-200 px-3 py-1.5 rounded-xl font-medium transition">
+            匯出記錄
+          </button>
+          <button type="button" onclick="document.getElementById('importFileInput').click()" class="text-xs sm:text-sm bg-white hover:bg-[#FAF8F5] text-stone-600 border border-stone-200 px-3 py-1.5 rounded-xl font-medium transition">
+            匯入記錄
+          </button>
+          <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" onchange="importRecords(event)" />
         </div>
       </div>
 
@@ -203,6 +213,56 @@
       localStorage.setItem('gemini_api_key', document.getElementById('geminiKeyInput').value.trim());
       toggleModal('settingsModal');
       alert('Gemini API 金鑰已儲存在本機瀏覽器！');
+    }
+
+    function exportRecords() {
+      if (items.length === 0) {
+        alert('目前沒有任何記錄可以匯出喔！');
+        return;
+      }
+      const dataStr = JSON.stringify(items, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const today = new Date().toISOString().slice(0, 10);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `冷凍庫存記錄_${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importRecords(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) {
+            alert('檔案格式不正確，請選擇由本網站匯出的 JSON 檔！');
+            return;
+          }
+          const existingIds = new Set(items.map(i => i.id));
+          let addedCount = 0;
+          imported.forEach(item => {
+            if (item && item.id && !existingIds.has(item.id)) {
+              items.push(item);
+              existingIds.add(item.id);
+              addedCount++;
+            }
+          });
+          saveItems();
+          renderList();
+          alert(`匯入完成！新增了 ${addedCount} 筆記錄。`);
+        } catch (err) {
+          alert('讀取檔案失敗，請確認檔案格式正確！');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
     }
 
     function openEditModal(id) {
