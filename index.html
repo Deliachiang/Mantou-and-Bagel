@@ -31,7 +31,7 @@
         <span>✨</span> 新增冷凍庫品項
       </h2>
       <form id="itemForm" onsubmit="return false;" class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
           <div class="sm:col-span-2">
             <label class="block text-sm font-medium text-stone-600 mb-1">品名 / 口味 *</label>
             <input type="text" id="itemName" class="w-full border border-stone-200 bg-[#FAF8F5] rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-stone-300 focus:border-stone-400 outline-none transition" />
@@ -39,6 +39,10 @@
           <div>
             <label class="block text-sm font-medium text-stone-600 mb-1">重量 (克) *</label>
             <input type="number" id="itemWeight" min="1" class="w-full border border-stone-200 bg-[#FAF8F5] rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-stone-300 focus:border-stone-400 outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-stone-600 mb-1">購入日期</label>
+            <input type="date" id="itemPurchaseDate" class="w-full border border-stone-200 bg-[#FAF8F5] rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-stone-300 focus:border-stone-400 outline-none transition" />
           </div>
         </div>
 
@@ -123,6 +127,10 @@
       </div>
       <p id="editItemTitle" class="text-sm font-medium text-stone-700 bg-[#F2ECE4] px-3 py-1.5 rounded-xl border border-stone-200"></p>
       <input type="hidden" id="editItemId" />
+      <div>
+        <label class="block text-xs font-medium text-stone-600 mb-1">購入日期</label>
+        <input type="date" id="editPurchaseDate" class="w-full border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-stone-300 outline-none" />
+      </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="block text-xs font-medium text-stone-600 mb-1">熱量 (kcal)</label>
@@ -271,6 +279,7 @@
       const n = item.nutrition || item.avg || { calories: 0, protein: 0, fat: 0, carbs: 0, note: '' };
       document.getElementById('editItemId').value = item.id;
       document.getElementById('editItemTitle').textContent = `${item.name} (${item.weight}g)`;
+      document.getElementById('editPurchaseDate').value = item.purchaseDate || '';
       document.getElementById('editCalories').value = n.calories ?? 0;
       document.getElementById('editProtein').value = n.protein ?? 0;
       document.getElementById('editFat').value = n.fat ?? 0;
@@ -283,6 +292,7 @@
       const id = document.getElementById('editItemId').value;
       const item = items.find(i => i.id === id);
       if (!item) return;
+      item.purchaseDate = document.getElementById('editPurchaseDate').value || '';
       item.nutrition = {
         calories: Math.round(Number(document.getElementById('editCalories').value || 0)),
         protein: Number(Number(document.getElementById('editProtein').value || 0).toFixed(1)),
@@ -349,6 +359,7 @@
 
       const name = document.getElementById('itemName').value.trim();
       const weight = Number(document.getElementById('itemWeight').value);
+      const purchaseDate = document.getElementById('itemPurchaseDate').value || '';
       const desc = document.getElementById('itemDesc').value.trim();
 
       if (!name || !weight || weight <= 0) {
@@ -387,6 +398,7 @@ ${selectedImageBase64 ? '請同時參考附上的照片。' : ''}
           id: Date.now().toString(),
           name,
           weight,
+          purchaseDate,
           desc,
           image: selectedImageBase64,
           status: 'in_freezer',
@@ -487,7 +499,7 @@ ${selectedImageBase64 ? '請同時參考附上的照片。' : ''}
           <article class="rounded-3xl border p-6 overflow-hidden shadow-xs flex flex-col justify-between gap-4 transition ${cardStyle}">
             <div class="space-y-4">
               <div class="flex items-start gap-4">
-                ${item.image ? `<img src="${item.image}" class="w-18 h-18 sm:w-20 sm:h-20 object-cover rounded-2xl border border-stone-200 shrink-0" />` : `<div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#F5F0EA] border border-stone-200/70 flex items-center justify-center text-2xl sm:text-3xl shrink-0">🥯</div>`}
+                ${item.image ? `<img src="${item.image}" class="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-2xl border border-stone-200 shrink-0" />` : `<div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#F5F0EA] border border-stone-200/70 flex items-center justify-center text-2xl sm:text-3xl shrink-0">🥯</div>`}
                 <div class="flex-1 min-w-0">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${badgeStyle}">${badgeText}</span>
@@ -497,6 +509,7 @@ ${selectedImageBase64 ? '請同時參考附上的照片。' : ''}
                     </div>
                   </div>
                   <h3 class="font-bold text-stone-700 mt-2 truncate">${item.name} <span class="text-sm font-normal text-stone-500">(${item.weight}g)</span></h3>
+                  ${item.purchaseDate ? `<p class="text-[11px] text-stone-400 mt-0.5">購入：${item.purchaseDate}</p>` : ''}
                   ${item.desc ? `<p class="text-xs text-stone-500 mt-1 line-clamp-2">${item.desc}</p>` : ''}
                 </div>
               </div>
